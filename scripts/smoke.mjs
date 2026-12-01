@@ -1,8 +1,18 @@
 #!/usr/bin/env node
 
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 
-const mcpUrl = new URL(process.env.PC_MCP_URL || 'https://gpt.patriotconceptions.com/mcp')
+const loadManifest = async name => JSON.parse(await readFile(new URL(name, import.meta.url), 'utf8'))
+const plugin = await loadManifest('../plugin.json')
+const cursor = await loadManifest('../.cursor-plugin/plugin.json')
+assert.equal(cursor.version, plugin.version)
+const portable = (await loadManifest('../mcp.json')).mcpServers[plugin.name]
+const compatible = (await loadManifest('../.mcp.json')).mcpServers[plugin.name]
+assert.equal(portable.url, compatible.url)
+assert.deepEqual(portable.headers, compatible.headers)
+
+const mcpUrl = new URL(process.env.PC_MCP_URL || portable.url)
 const expectedTools = [
   'open_profile_preview_board',
   'search_profile_previews',
@@ -35,7 +45,7 @@ async function request(method, params = {}) {
     headers: {
       accept: 'application/json, text/event-stream',
       'content-type': 'application/json',
-      'x-pc-client': 'cursor-marketplace'
+      ...portable.headers
     },
     body: JSON.stringify({ jsonrpc: '2.0', id: requestId, method, params })
   })
@@ -57,7 +67,7 @@ async function callTool(name, args) {
 await request('initialize', {
   protocolVersion: '2025-03-26',
   capabilities: {},
-  clientInfo: { name: 'patriot-conceptions-agent-plugin-smoke', version: '1.0.0' }
+  clientInfo: { name: 'patriot-conceptions-agent-plugin-smoke', version: plugin.version }
 })
 
 const listed = await request('tools/list')

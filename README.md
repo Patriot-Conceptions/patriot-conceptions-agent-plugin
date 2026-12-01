@@ -14,9 +14,15 @@ Use it to:
 
 ## Install
 
-Install **Patriot Conceptions** from the Cursor Marketplace. The same marketplace package is available to Grok Bot accounts that can use Cursor plugins and MCP connectors.
+In **Grok Bot**, open **Connect apps → Add a custom connector**, choose **Remote HTTPS**, and enter `https://gpt.patriotconceptions.com/mcp/profiles`. Name it **Patriot Conceptions Profile Discovery**. You can compare surrogate previews or ask how to message Hope. The connection works without an API key.
 
-For local validation in a compatible agent client, load this repository as an Agent Plugin. It contains one remote Streamable HTTP MCP connection and requires no API key.
+In **Grok Build**, install the full plugin directly from the company repository:
+
+```bash
+grok plugin install Patriot-Conceptions/patriot-conceptions-agent-plugin
+```
+
+The direct-install package includes Profile Preview and the published Surrogacy Atlas. Its repository also contains the optional operator skills described below. The hosted Grok Bot connector requires only the HTTPS URL.
 
 Validate the manifest and exercise all ten live tools without printing returned profile or provider records:
 
@@ -51,7 +57,7 @@ This package connects to the existing Patriot Conceptions MCP service at:
 
 `https://gpt.patriotconceptions.com/mcp`
 
-The package does not contain or fork the Patriot Conceptions application server. ChatGPT, Claude, Cursor, and Grok Bot use the same ten tool names, schemas, authorization boundaries, Profile Preview source, and published Atlas export. The portable `plugin.json`, Cursor `.cursor-plugin/plugin.json`, `mcp.json`, and compatibility `.mcp.json` all describe one package and the same endpoint; they do not define separate servers.
+The package does not contain or fork the Patriot Conceptions application server. The direct-install plugin and the shared Claude connection expose ten tools for Profile Preview and Atlas. The hosted profile-discovery connection uses a separate path on the same service. The portable `plugin.json`, Cursor `.cursor-plugin/plugin.json`, `mcp.json`, and compatibility `.mcp.json` all describe one package and the same endpoint; they do not define separate servers.
 
 Hosts that support MCP App UI may render the Profile Preview and Atlas interface. Other hosts receive a complete text result with the same structured facts.
 
