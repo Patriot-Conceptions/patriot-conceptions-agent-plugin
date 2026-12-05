@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Print a Google Drive API query for the Patriot Conceptions AI Asset Library.
+
+No credentials and no network: this only writes a query string to stdout.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+
+
+def q_str(value: str) -> str:
+    return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+
+def full_text(term: str) -> str:
+    return f"fullText contains {q_str(term)}"
+
+
+def prop(key: str, value: str) -> str:
+    return f"properties has {{ key={q_str(key)} and value={q_str(value)} }}"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="pc-asset",
+        description="Print a Drive API q= string for the AI Asset Library.",
+    )
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    query = sub.add_parser("query", help="Build a Drive search query from terms and filters")
+    query.add_argument("terms", nargs="*", help="Words or quoted phrases to match in the description")
+    query.add_argument("--kind", choices=("image", "video"))
+    query.add_argument("--year", help="Four-digit year property, for example 2024")
+    query.add_argument("--workspace", help="Exact workspace property value")
+    query.add_argument(
+        "--include-flagged",
+        action="store_true",
+        help="Do not add the default phi_flag=no and path_risk=clean-marketing filters",
+    )
+    args = parser.parse_args(argv)
+
+    clauses = ["trashed = false"]
+    if args.kind == "image":
+        clauses.append("mimeType contains 'image/'")
+    elif args.kind == "video":
+        clauses.append("mimeType contains 'video/'")
+    if not args.include_flagged:
+        clauses.append(prop("phi_flag", "no"))
+        clauses.append(prop("path_risk", "clean-marketing"))
+    if args.year:
+        clauses.append(prop("year", args.year))
+    if args.workspace:
+        clauses.append(prop("workspace", args.workspace))
+    for term in args.terms:
+        clauses.append(full_text(term))
+
+    sys.stdout.write(" and\n".join(clauses) + "\n")
+    sys.stdout.flush()
+    sys.stderr.write(
+        "# Scope results to paths under the folder named AI Asset Library.\n"
+        "# Default filters exclude phi_flag=yes and path_risk other than clean-marketing.\n"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

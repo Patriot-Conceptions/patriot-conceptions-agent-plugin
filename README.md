@@ -51,6 +51,16 @@ npx skills add Patriot-Conceptions/patriot-conceptions-agent-plugin --skill trav
 
 Credentials are generated per deployment and stored locally in mode-`600` state files (`~/.travel-vpn/`); nothing sensitive is stored in this repository.
 
+### PC Asset skill
+
+The repository also publishes the `pc-asset` Agent Skill for searching the Patriot Conceptions AI Asset Library on Google Drive (captioned images and videos copied from Zoho WorkDrive). Install it globally with:
+
+```bash
+npx skills add Patriot-Conceptions/patriot-conceptions-agent-plugin --skill pc-asset --global --agent '*' --yes
+```
+
+The operator must use a Google Drive connector or MCP signed into an account that has been granted access to the `AI Asset Library` folder (owned by patriotconceptions@gmail.com). The skill is read-only: it does not delete or move library files. By default it excludes files flagged as medical/personal information or with a path-risk flag from public or marketing use.
+
 ## How it works
 
 This package connects to the existing Patriot Conceptions MCP service at:

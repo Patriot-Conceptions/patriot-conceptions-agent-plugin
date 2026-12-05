@@ -1,0 +1,4 @@
+interface:
+  display_name: "PC Asset"
+  short_description: "Search the Patriot Conceptions AI Asset Library on Google Drive"
+  default_prompt: "Use $pc-asset to find marketing-safe images or videos in the AI Asset Library."
